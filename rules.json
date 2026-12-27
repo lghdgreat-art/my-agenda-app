@@ -1,0 +1,48 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "code": {
+      ".read": "auth != null && root.child('shared/info/owner').val() === auth.uid",
+      ".write": "auth != null && root.child('shared/info/owner').val() === auth.uid",
+      ".validate": "newData.isString() && newData.val().length >= 16 && newData.val().length <= 40"
+    },
+    "shared": {
+      ".read": "auth != null && (root.child('shared/members/' + auth.uid + '/role').val() === 'owner' || root.child('shared/members/' + auth.uid + '/role').val() === 'edit' || root.child('shared/members/' + auth.uid + '/role').val() === 'view')",
+      "info": {
+        ".write": "auth != null && !data.exists() && newData.child('owner').val() === auth.uid",
+        ".validate": "newData.hasChildren(['owner', 'name']) && newData.child('name').isString() && newData.child('name').val().length <= 80"
+      },
+      "members": {
+        "$u": {
+          ".read": "auth != null && auth.uid === $u",
+          ".write": "auth != null && ((root.child('shared/info/owner').val() === auth.uid && ($u !== auth.uid || newData.child('role').val() === 'owner')) || (auth.uid === $u && root.child('shared/info/owner').val() !== auth.uid && !newData.exists()) || (auth.uid === $u && !data.exists() && newData.child('role').val() === 'wait' && root.child('code').exists() && newData.child('code').val() === root.child('code').val()))",
+          ".validate": "newData.hasChildren(['name', 'role']) && newData.child('name').isString() && newData.child('name').val().length <= 80 && ((newData.child('role').val() === 'owner' && $u === root.child('shared/info/owner').val()) || newData.child('role').val() === 'edit' || newData.child('role').val() === 'view' || newData.child('role').val() === 'wait')"
+        }
+      },
+      "brand": {
+        ".write": "auth != null && (root.child('shared/members/' + auth.uid + '/role').val() === 'owner' || root.child('shared/members/' + auth.uid + '/role').val() === 'edit')",
+        ".validate": "newData.hasChildren(['j', 'upd']) && newData.child('j').isString() && newData.child('j').val().length < 1500000 && newData.child('upd').isNumber()"
+      },
+      "open": {
+        "$id": {
+          ".write": "auth != null && (root.child('shared/members/' + auth.uid + '/role').val() === 'owner' || root.child('shared/members/' + auth.uid + '/role').val() === 'edit')",
+          ".validate": "newData.hasChildren(['j', 'upd']) && newData.child('j').isString() && newData.child('j').val().length < 100000 && newData.child('upd').isNumber()"
+        }
+      },
+      "room": {
+        "$id": {
+          ".write": "auth != null && (root.child('shared/members/' + auth.uid + '/role').val() === 'owner' || root.child('shared/members/' + auth.uid + '/role').val() === 'edit')",
+          ".validate": "newData.hasChildren(['j', 'upd']) && newData.child('j').isString() && newData.child('j').val().length < 100000 && newData.child('upd').isNumber()"
+        }
+      }
+    },
+    "priv": {
+      ".read": "auth != null && (root.child('shared/members/' + auth.uid + '/role').val() === 'owner' || root.child('shared/members/' + auth.uid + '/role').val() === 'edit')",
+      "$id": {
+        ".write": "auth != null && (root.child('shared/members/' + auth.uid + '/role').val() === 'owner' || root.child('shared/members/' + auth.uid + '/role').val() === 'edit')",
+        ".validate": "newData.hasChildren(['j', 'upd']) && newData.child('j').isString() && newData.child('j').val().length < 100000 && newData.child('upd').isNumber()"
+      }
+    }
+  }
+}
